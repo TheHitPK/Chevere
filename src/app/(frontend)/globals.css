@@ -463,6 +463,11 @@ dialog[open] { animation: rise 0.35s var(--ease-chevere); }
 }
 [data-intro="si"] body { overflow: hidden; }
 .intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; }
+.intro-fondo { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(30px) brightness(.72) saturate(1.5); display: none; }
+@media (orientation: portrait) {
+  .intro-fondo { display: block; }
+  .intro-video { object-fit: contain; object-position: 50% 50%; }
+}
 .intro.saliendo { opacity: 0; transform: scale(1.06); filter: blur(6px); pointer-events: none; }
 .intro-saltar {
   position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom));
@@ -609,4 +614,56 @@ html[data-movimiento="pausado"] .letra-nino { animation: none; }
     -2px -2px 0 #4a002b, 2px -2px 0 #4a002b, -2px 2px 0 #4a002b, 2px 2px 0 #4a002b,
     0 -2px 0 #4a002b, 0 2px 0 #4a002b, -2px 0 0 #4a002b, 2px 0 0 #4a002b,
     0 4px 0 #4a002b, 0 6px 6px rgb(0 0 0 / 0.25);
+}
+
+/* Carrusel óvalo con flanqueo: fichas planas, la activa al centro y las vecinas más pequeñas a los lados */
+.ovalo-escena { --w: 220px; --h: 300px; position: relative; margin: 0 auto; height: calc(var(--h) + 80px); width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; perspective: 1500px; perspective-origin: 50% 45%; touch-action: pan-y; outline-offset: 4px; }
+@media (min-width: 768px) { .ovalo-escena { --w: 300px; --h: 410px; } }
+@media (min-width: 1280px) { .ovalo-escena { --w: 340px; --h: 460px; } }
+.ovalo-ficha { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); transition: transform 0.7s var(--ease-chevere), opacity 0.7s, filter 0.7s; will-change: transform; transform-style: preserve-3d; }
+.ovalo-forma { border-radius: 50% / 30%; box-shadow: 0 34px 46px -18px rgb(29 10 22 / 0.5), 0 10px 18px rgb(29 10 22 / 0.18); }
+/* Borde biselado y brillo para que las fichas parezcan piezas con volumen */
+.ovalo-forma::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 5;
+  box-shadow: inset 0 0 0 4px rgb(255 255 255 / 0.85), inset 0 0 0 7px rgb(29 10 22 / 0.12), inset 0 22px 26px -10px rgb(255 255 255 / 0.55), inset 0 -22px 28px -14px rgb(29 10 22 / 0.35);
+  background: linear-gradient(112deg, rgb(255 255 255 / 0.38) 0%, rgb(255 255 255 / 0) 34%); }
+@media (prefers-reduced-motion: reduce) { .ovalo-ficha { transition: none; } }
+.ovalo-forma .label { display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 2.2rem; }
+.ovalo-escena { -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent); }
+
+/* Frente y dorso de cada ficha: el dorso lleva el degradado magenta del fondo del logo de Chévere */
+.ovalo-frente, .ovalo-dorso { backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: opacity 0.7s, filter 0.7s; }
+.ovalo-dorso { position: absolute; inset: 0; transform: rotateY(180deg); display: grid; place-items: center; background: linear-gradient(180deg, #96015a 0%, #ed008e 100%); }
+.ovalo-dorso img { width: 62%; height: auto; filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.3)); }
+
+.marca-agua > div { opacity: 0.09; filter: grayscale(1) contrast(0.9) blur(1.5px); }
+.marca-agua { mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent); background: linear-gradient(100deg, rgb(236 0 140 / 0.10), transparent 40%, rgb(255 210 31 / 0.14)); }
+
+/* ---- Explora por estilo: filtro suave amarillo → fucsia (como el logo) y sol en la esquina ---- */
+.estilo-filtro { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to top, rgb(110 0 66 / .66) 0%, rgb(110 0 66 / .2) 30%, transparent 52%),
+    linear-gradient(to bottom, rgb(255 210 31 / .30) 0%, rgb(255 170 60 / .16) 32%, rgb(236 0 140 / .20) 70%, rgb(194 0 122 / .30) 100%); }
+.estilo-sol { position: absolute; right: 8px; top: 4px; z-index: 5; width: 30%; max-width: 104px; height: auto; transform: rotate(45deg); transform-origin: 50% 85%;
+  filter: drop-shadow(0 3px 6px rgb(40 0 24 / .35)); transition: transform .6s ease; }
+.estilo-tarjeta:hover .estilo-sol { transform: rotate(60deg) scale(1.06); }
+
+/* ---- Encabezado sin barra (botones planos, WhatsApp con su verde original) ---- */
+.cintillo { background: linear-gradient(180deg, #5c0036, #4a002b); }
+.masthead {
+  padding: 14px 0 26px;
+  background:
+    radial-gradient(60% 120% at 50% 0%, rgb(236 0 140 / .55), transparent 70%),
+    linear-gradient(180deg, #7a0047 0%, #a3006a 55%, #c2007a 100%);
+}
+.masthead img { filter: drop-shadow(0 6px 14px rgb(40 0 24 / .35)); }
+.boton-3d { background: transparent; box-shadow: none; transition: background .2s, transform .15s; }
+.boton-3d:hover { background: rgb(255 255 255 / .16); transform: none; box-shadow: none; }
+.boton-3d:active { transform: scale(.94); box-shadow: none; }
+.wa-3d { background: #25d366; color: #fff; box-shadow: none; filter: none; transition: transform .15s, filter .2s; }
+.wa-3d:hover { transform: none; filter: brightness(1.07); }
+.wa-3d:active { transform: scale(.94); box-shadow: none; }
+.menu-boton { background: transparent; text-shadow: 0 1px 6px rgb(40 0 24 / .45); }
+@supports (animation-timeline: scroll()) {
+  @keyframes menu-fondo { to { background: #7a0047; box-shadow: 0 6px 18px -6px rgb(40 0 24 / .55); } }
+  .menu-boton { animation: menu-fondo linear both; animation-timeline: scroll(root); animation-range: 60px 140px; }
 }

@@ -20,9 +20,10 @@ export const introScript = `try{var d=document.documentElement;if(sessionStorage
  * elige el video según la pantalla, lo reproduce y cierra con un fundido al terminar,
  * al pulsar "Saltar", con Escape, si el video no arranca en 3,5 s o como máximo a los 12 s.
  */
-export const introControl = `(function(){var d=document.documentElement;if(d.dataset.intro!=='si')return;var w=document.getElementById('intro');if(!w)return;var v=w.querySelector('video'),b=w.querySelector('button'),fin=false;
-v.src=innerWidth<820?'/intro/chevere-intro-480.mp4':'/intro/chevere-intro-720.mp4';
-function cerrar(){if(fin)return;fin=true;w.classList.add('saliendo');setTimeout(function(){d.dataset.intro='no';try{v.pause();v.removeAttribute('src');v.load()}catch(e){}},900)}
+export const introControl = `(function(){var d=document.documentElement;if(d.dataset.intro!=='si')return;var w=document.getElementById('intro');if(!w)return;var v,b=w.querySelector('button'),fin=false;
+var u=innerWidth<820?'/intro/chevere-intro-480.mp4':'/intro/chevere-intro-720.mp4',f=w.querySelector('.intro-fondo'),vert=matchMedia('(orientation:portrait)').matches;v=w.querySelector('.intro-video');v.src=u;
+if(f&&vert){f.src=u;var pf=f.play();if(pf&&pf.catch)pf.catch(function(){})}
+function cerrar(){if(fin)return;fin=true;w.classList.add('saliendo');setTimeout(function(){d.dataset.intro='no';try{v.pause();v.removeAttribute('src');v.load();if(f){f.pause();f.removeAttribute('src');f.load()}}catch(e){}},900)}
 v.addEventListener('ended',cerrar);v.addEventListener('error',cerrar);b.addEventListener('click',cerrar);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrar()});
 var arranque=setTimeout(function(){if(v.currentTime<0.1)cerrar()},3500);v.addEventListener('playing',function(){clearTimeout(arranque);w.classList.add('reproduciendo')});

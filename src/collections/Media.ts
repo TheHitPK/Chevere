@@ -22,9 +22,6 @@ export const Media: CollectionConfig = {
     delete: catalogo,
   },
   upload: {
-    // En Railway, MEDIA_DIR apunta al volumen (p. ej. /data/media) para que las fotos sobrevivan a los despliegues.
-    // Sin MEDIA_DIR se usa la carpeta media/ del proyecto (local). Con R2 activo este valor no se usa.
-    ...(process.env.MEDIA_DIR ? { staticDir: process.env.MEDIA_DIR } : {}),
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
     formatOptions: { format: 'webp', options: { quality: 82 } },
     resizeOptions: { width: 1600, height: 2000, fit: 'inside', withoutEnlargement: true },

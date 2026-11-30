@@ -8,6 +8,8 @@ import { introControl } from '@/lib/scripts'
 export function Intro() {
   return (
     <div id="intro" className="intro" role="dialog" aria-label="Animación de bienvenida de Chévere" suppressHydrationWarning>
+      {/* Copia desenfocada del mismo video: rellena las franjas de arriba y abajo en el celular vertical */}
+      <video className="intro-fondo" muted playsInline preload="auto" poster="/intro/intro-poster.webp" aria-hidden="true" suppressHydrationWarning />
       <video
         className="intro-video"
         muted

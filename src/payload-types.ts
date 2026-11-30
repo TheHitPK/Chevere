@@ -784,6 +784,26 @@ export interface Ajuste {
    */
   whatsapp?: string | null;
   mensajeCatalogo?: string | null;
+  /**
+   * Cada cuántos segundos avanza solo el carrusel de la página de inicio. Menos segundos = más rápido (por ejemplo 2); más segundos = más lento (por ejemplo 8). Se detiene mientras el mouse está encima.
+   */
+  velocidadCarrusel?: number | null;
+  /**
+   * Foto vertical (ideal 1200 × 1600 px, personas al centro). Si la dejas vacía se usa la foto predeterminada.
+   */
+  fotoCasual?: (number | null) | Media;
+  /**
+   * Foto vertical (ideal 1200 × 1600 px, personas al centro). Si la dejas vacía se usa la foto predeterminada.
+   */
+  fotoFormal?: (number | null) | Media;
+  /**
+   * Foto vertical (ideal 1200 × 1600 px, personas al centro). Si la dejas vacía se usa la foto predeterminada.
+   */
+  fotoFiesta?: (number | null) | Media;
+  /**
+   * Foto vertical (ideal 1200 × 1600 px, personas al centro). Si la dejas vacía se usa la foto predeterminada.
+   */
+  fotoDeportivo?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -795,6 +815,11 @@ export interface AjustesSelect<T extends boolean = true> {
   modoCatalogo?: T;
   whatsapp?: T;
   mensajeCatalogo?: T;
+  velocidadCarrusel?: T;
+  fotoCasual?: T;
+  fotoFormal?: T;
+  fotoFiesta?: T;
+  fotoDeportivo?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

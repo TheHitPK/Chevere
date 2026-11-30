@@ -213,7 +213,7 @@ function CartDrawer() {
                   {i.imagen && <img src={i.imagen} alt="" className="h-24 w-20 shrink-0 rounded-xl bg-surface-2 object-contain" />}
                   <div className="min-w-0 flex-1">
                     <Link href={`/p/${i.slug}`} onClick={() => setOpen(false)} className="font-semibold hover:underline">{i.nombre}</Link>
-                    <p className="text-sm text-ink-soft">{i.color} · Talla {i.talla}</p>
+                    <p className="text-sm text-ink-soft">{i.color}{i.talla !== 'Única' && ` · Talla ${i.talla}`}</p>
                     <div className="mt-2 flex items-center gap-2">
                       <div className="flex items-center rounded-full border border-line">
                         <button type="button" className="h-8 w-8" onClick={() => setQty(i.sku, i.cantidad - 1)} aria-label={`Quitar una unidad de ${i.nombre}`}>−</button>
