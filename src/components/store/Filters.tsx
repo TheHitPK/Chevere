@@ -60,7 +60,7 @@ export function Filters({ facetas, total, mostrando, children }: { facetas: Face
 
   const filtros = (
     <div ref={panel} className="space-y-1">
-      <Grupo titulo="Talla">
+      {facetas.tallas.some((t) => t.valor !== 'Única') && <Grupo titulo="Talla">
         <div className="flex flex-wrap gap-2">
           {facetas.tallas.map((t) => {
             const on = lista('talla').includes(t.valor)
@@ -72,7 +72,7 @@ export function Filters({ facetas, total, mostrando, children }: { facetas: Face
             )
           })}
         </div>
-      </Grupo>
+      </Grupo>}
       <Grupo titulo="Color">
         <ul className="grid grid-cols-2 gap-1">
           {facetas.colores.map((c) => {

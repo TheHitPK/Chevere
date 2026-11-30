@@ -34,7 +34,7 @@ export function ProductView(props: Props) {
   const [colorIdx, setColorIdx] = useState(0)
   const color = colores[colorIdx]
   const primeraConStock = color.tallas.find((t) => t.stock > 0)
-  const [talla, setTalla] = useState<string | null>(color.tallas.length === 1 ? (primeraConStock?.talla ?? null) : null)
+  const [talla, setTalla] = useState<string | null>(color.tallas.length === 1 || color.tallas.every((t) => t.talla === 'Única') ? (primeraConStock?.talla ?? null) : null)
   const [vista, setVista] = useState<'360' | number>(color.frames.length ? '360' : 0)
   const [aviso, setAviso] = useState('')
   const [agregado, setAgregado] = useState(false)
@@ -44,6 +44,8 @@ export function ProductView(props: Props) {
   const lupa = useRef<HTMLDialogElement>(null)
   const [ctaVisible, setCtaVisible] = useState(true)
   const { add, setOpen } = useCart()
+  // Producto sin talla: todas sus variantes son "Única" (reloj, anteojos…): no se muestra selector ni talla
+  const sinTalla = colores.every((c) => c.tallas.every((t) => t.talla === 'Única'))
 
   const seleccion = color.tallas.find((t) => t.talla === talla)
   const precioFinal = precioOferta ?? precio
@@ -71,7 +73,7 @@ export function ProductView(props: Props) {
       '¡Hola Chévere! Me interesa este producto:',
       `• ${nombre}`,
       `• Color: ${color.color}`,
-      `• Talla: ${seleccion?.talla ?? 'aún no sé, ¿me ayudan?'}`,
+      sinTalla ? '' : `• Talla: ${seleccion?.talla ?? 'aún no sé, ¿me ayudan?'}`,
       `• Precio: ${money(precioFinal)}`,
       typeof window !== 'undefined' ? window.location.origin + `/p/${slug}` : '',
       '¿Está disponible?',
@@ -174,7 +176,8 @@ export function ProductView(props: Props) {
         </fieldset>
 
         {/* Talla */}
-        <fieldset className="mt-6" id="tallas">
+        <fieldset className={sinTalla ? 'mt-3' : 'mt-6'} id="tallas">
+          {!sinTalla && <>
           <div className="flex items-center justify-between">
             <legend className="font-bold">Talla{talla && <span className="font-normal text-ink-soft">: {talla}</span>}</legend>
             {guiaTallas.length > 0 && (
@@ -191,13 +194,14 @@ export function ProductView(props: Props) {
               </button>
             ))}
           </div>
-          {AVISO_CALCE[calce] && (
+          </>}
+          {!sinTalla && AVISO_CALCE[calce] && (
             <p className="mt-3 flex items-start gap-2 rounded-2xl bg-sol/30 px-3 py-2 text-sm font-semibold ring-1 ring-sol">
               <span aria-hidden="true">📏</span>{AVISO_CALCE[calce]}
             </p>
           )}
-          <p className="mt-2 min-h-5 text-sm font-semibold text-magenta-700 dark:text-sol" role="alert">{aviso}</p>
-          {seleccion && seleccion.stock <= 3 && <p className="text-sm text-ink-soft">¡Quedan solo {seleccion.stock} en esta talla!</p>}
+          {!sinTalla && <p className="mt-2 min-h-5 text-sm font-semibold text-magenta-700 dark:text-sol" role="alert">{aviso}</p>}
+          {!sinTalla && seleccion && seleccion.stock <= 3 && <p className="text-sm text-ink-soft">¡Quedan solo {seleccion.stock} en esta talla!</p>}
         </fieldset>
 
         <div className="mt-4 flex gap-3">
@@ -214,7 +218,7 @@ export function ProductView(props: Props) {
           )}
           <FavButton slug={slug} nombre={nombre} className="!h-[60px] !w-[60px] ring-1 ring-line" />
         </div>
-        {catalogo && <p className="mt-3 text-sm text-ink-soft">{catalogo.aviso} {!talla && 'Si eliges talla y color, los incluimos en tu mensaje.'}</p>}
+        {catalogo && <p className="mt-3 text-sm text-ink-soft">{catalogo.aviso} {!sinTalla && !talla && 'Si eliges talla y color, los incluimos en tu mensaje.'}</p>}
         {!catalogo && agregado && (
           <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-full border-2 border-ink py-3 font-bold animate-fade-in">Ver carrito y pagar</button>
         )}
@@ -222,7 +226,7 @@ export function ProductView(props: Props) {
         <ul className="mt-6 grid gap-2 rounded-3xl bg-surface-2 p-5 text-sm">
           <li>🚚 <b>Enviamos a toda Venezuela</b> desde Maracaibo. El envío se paga al recibir.</li>
           <li>↩️ <b>¿No te quedó?</b> Lo resolvemos contigo por WhatsApp.</li>
-          <li>{catalogo ? <>💬 <b>Atención personalizada</b> por WhatsApp: te confirmamos talla, color y entrega.</> : <>🔒 Pago seguro con tarjeta, PayPal o Pago Móvil.</>}</li>
+          <li>{catalogo ? <>💬 <b>Atención personalizada</b> por WhatsApp: te confirmamos {sinTalla ? 'color' : 'talla, color'} y entrega.</> : <>🔒 Pago seguro con tarjeta, PayPal o Pago Móvil.</>}</li>
         </ul>
 
       </div>
@@ -232,7 +236,7 @@ export function ProductView(props: Props) {
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{nombre}</p>
-            <p className="font-extrabold tabular">{money(precioFinal)}{talla && <span className="ml-2 text-sm font-normal text-ink-soft">Talla {talla}</span>}</p>
+            <p className="font-extrabold tabular">{money(precioFinal)}{!sinTalla && talla && <span className="ml-2 text-sm font-normal text-ink-soft">Talla {talla}</span>}</p>
           </div>
           {catalogo ? (
             <button type="button" onClick={consultar} disabled={agotado || !catalogo.whatsapp} className="flex items-center gap-2 rounded-full bg-whatsapp px-5 py-3.5 font-extrabold text-whatsapp-tinta disabled:bg-ink-soft">

@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { CarruselCategorias, type FichaCategoria } from '@/components/store/CarruselCategorias'
+import type { FichaCategoria } from '@/components/store/CarruselCategorias'
+import { CarruselOvalo } from '@/components/store/CarruselOvalo'
 import { MomentoControles } from '@/components/store/Momentos'
 import { Newsletter } from '@/components/store/Newsletter'
 import { ScrollGiro } from '@/components/store/ScrollGiro'
@@ -42,7 +43,7 @@ const TONO: Record<string, { clase: string; texto: string; frase: string }> = {
 }
 
 export default async function Home() {
-  const [menu, masVendidos, nuevos, resenas, heroProducto, ajustes, cifras, camisa, vestido, zapatilla] = await Promise.all([
+  const [menu, masVendidos, nuevos, resenas, heroProducto, ajustes, cifras] = await Promise.all([
     getMenu(),
     getProductos({ sort: '-vendidos', limit: 4 }),
     getProductos({ where: { nuevo: { equals: true } }, sort: '-createdAt', limit: 4 }),
@@ -50,15 +51,12 @@ export default async function Home() {
     getProducto('franela-sol-oversize'),
     getAjustes(),
     getCifras(),
-    getProducto('camisa-lino-avila'),
-    getProducto('vestido-brisa-caribe'),
-    getProducto('zapatilla-avila-run'),
   ])
-  const estilos: { nombre: string; url: string; p: ProductoVM | null; ancho: boolean }[] = [
-    { nombre: 'Casual', url: '/c/damas/franelas-camisetas', p: heroProducto, ancho: false },
-    { nombre: 'Formal', url: '/c/caballeros/camisas', p: camisa, ancho: true },
-    { nombre: 'Fiesta', url: '/c/damas/vestidos', p: vestido, ancho: true },
-    { nombre: 'Deportivo', url: '/c/calzado/deportivo', p: zapatilla, ancho: false },
+  const estilos = [
+    { nombre: 'Casual', url: '/c/damas/franelas-camisetas', foto: ajustes.fotosEstilo.casual ?? '/estilos/casual.jpg' },
+    { nombre: 'Formal', url: '/c/caballeros/camisas', foto: ajustes.fotosEstilo.formal ?? '/estilos/formal.jpg' },
+    { nombre: 'Fiesta', url: '/c/damas/vestidos', foto: ajustes.fotosEstilo.fiesta ?? '/estilos/fiesta.jpg' },
+    { nombre: 'Deportivo', url: '/c/calzado/deportivo', foto: ajustes.fotosEstilo.deportivo ?? '/estilos/deportivo.jpg' },
   ]
   // Todas las categorías principales visibles, en el orden del panel: una nueva aparece sola en el carrusel.
   const principales = menu
@@ -215,12 +213,19 @@ export default async function Home() {
       ))}
 
       {/* ---------------- CATEGORÍAS PRINCIPALES ---------------- */}
-      <section id="colecciones" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-16">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <section id="colecciones" className="relative isolate scroll-mt-28 overflow-hidden py-16">
+        {/* Marca de agua: las escenas de las colecciones, casi invisibles, para dar vida a la sección */}
+        <div className="marca-agua pointer-events-none absolute inset-0 -z-10 flex" aria-hidden="true">
+          {/* Orden fijo: damas a la izquierda, niños al centro y caballeros a la derecha */}
+          {['damas', 'ninos-ninas', 'caballeros'].map((slug) => menu.find((c) => c.slug === slug)).filter((c) => c?.fondo).map((c) => (
+            <div key={c!.id} className="relative h-full flex-1"><Image src={c!.fondo!.src} alt="" fill sizes="34vw" className="object-cover" /></div>
+          ))}
+        </div>
+        <div className="mx-auto mb-4 flex max-w-7xl flex-wrap items-end justify-between gap-3 px-4">
           <h2 className="titulo text-4xl md:text-6xl">¿Para quién compras hoy?</h2>
           <p className="max-w-sm text-ink-soft">Gira las colecciones, o arrástralas, y entra a la que te guste.</p>
         </div>
-        <CarruselCategorias fichas={fichas} />
+        <CarruselOvalo fichas={fichas} segundos={ajustes.velocidadCarrusel} />
       </section>
 
       {/* ---------------- DESLIZA Y GIRA (efecto ligado al scroll) ---------------- */}
@@ -230,15 +235,15 @@ export default async function Home() {
       <section className="mx-auto max-w-7xl px-4 py-16">
         <div className="rounded-panel bg-card px-5 py-10 ring-1 ring-line md:px-14 md:py-14">
           <h2 className="titulo text-center text-4xl md:text-6xl">Explora por estilo</h2>
-          <div className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
+          <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
             {estilos.map((e) => (
-              <Link key={e.nombre} href={e.url} className={`group relative block h-[200px] overflow-hidden rounded-3xl bg-surface-2 md:h-[290px] ${e.ancho ? 'md:col-span-2' : ''}`}>
-                <h3 className="absolute left-6 top-5 z-10 font-sans text-2xl font-extrabold tracking-normal md:left-9 md:top-7 md:text-4xl">{e.nombre}</h3>
-                <span className="absolute bottom-5 left-6 z-10 text-sm font-bold text-magenta-700 opacity-0 transition group-hover:opacity-100 md:left-9 dark:text-magenta-100">Ver →</span>
-                {e.p?.imagenes[0] && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={e.p.imagenes[0].card} alt="" loading="lazy" className={`absolute bottom-0 w-auto object-contain transition duration-700 group-hover:-translate-y-2 group-hover:scale-105 ${e.ancho ? 'right-[8%] h-[115%]' : '-right-[14%] h-[82%]'}`} />
-                )}
+              <Link key={e.nombre} href={e.url} className="estilo-tarjeta group relative block aspect-[3/4] overflow-hidden rounded-3xl bg-surface-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={e.foto} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <span className="estilo-filtro" aria-hidden="true" />
+                <svg viewBox="10 10 180 130" className="estilo-sol" aria-hidden="true"><defs><linearGradient id="sol-estilo" x1="0" x2="1"><stop offset="0" stopColor="#ffd21f" /><stop offset=".55" stopColor="#ffc20e" /><stop offset="1" stopColor="#ffa400" /></linearGradient></defs><g fill="#ffd21f" stroke="#fff" strokeWidth="4" strokeLinejoin="round"><polygon points="33.2,110.0 41.2,85.2 8.7,88.3" /><polygon points="50.7,72.2 71.7,57.0 43.6,40.3" /><polygon points="87.0,52.0 113.0,52.0 100.0,22.0" /><polygon points="128.3,57.0 149.3,72.2 156.4,40.3" /><polygon points="158.8,85.2 166.8,110.0 191.3,88.3" /><path d="M44 118A56 56 0 0 1 156 118Z" fill="url(#sol-estilo)" /></g></svg>
+                <h3 className="absolute bottom-12 left-4 z-10 font-sans text-2xl font-extrabold tracking-normal text-white drop-shadow md:bottom-14 md:left-6 md:text-3xl">{e.nombre}</h3>
+                <span className="absolute bottom-4 left-4 z-10 rounded-full border border-white/50 bg-white/15 px-3.5 py-1.5 text-sm font-bold text-white backdrop-blur-sm transition group-hover:bg-white group-hover:text-magenta-700 md:bottom-5 md:left-6">Ver →</span>
               </Link>
             ))}
           </div>

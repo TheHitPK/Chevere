@@ -7,5 +7,3 @@ node_modules
 *.db
 media
 next-env.d.ts
-*.tsbuildinfo
-.railway

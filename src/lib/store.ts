@@ -207,11 +207,18 @@ export async function getResenas(productoId?: number, limit = 12) {
 
 export const getAjustes = cache(async () => {
   const payload = await payloadClient()
-  const a = await payload.findGlobal({ slug: 'ajustes', depth: 0 })
+  const a = await payload.findGlobal({ slug: 'ajustes', depth: 1 })
   return {
     catalogo: a.modoCatalogo !== false,
     whatsapp: a.whatsapp ?? '',
     aviso: a.mensajeCatalogo ?? '',
+    velocidadCarrusel: a.velocidadCarrusel ?? 4,
+    fotosEstilo: {
+      casual: img(a.fotoCasual)?.src ?? null,
+      formal: img(a.fotoFormal)?.src ?? null,
+      fiesta: img(a.fotoFiesta)?.src ?? null,
+      deportivo: img(a.fotoDeportivo)?.src ?? null,
+    },
   }
 })
 
