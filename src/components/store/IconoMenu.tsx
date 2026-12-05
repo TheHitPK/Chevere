@@ -15,7 +15,7 @@ const TRAZOS: Record<string, Trazo> = {
 // Tonos de respaldo para categorías nuevas (se reparten por posición)
 const RESPALDO = ['#ec008c', '#ffa400', '#2fb36b', '#7a5cf0']
 // Color de la chapita (lleno) de cada colección conocida
-const SOLIDO: Record<string, string> = { damas: '#e8a0bf', caballeros: '#1d0a16', ninos: '#00b8c4', accesorios: '#c9a227', calzado: '#ff9d00' }
+const SOLIDO: Record<string, string> = { damas: '#e8a0bf', caballeros: '#1d0a16', ninos: '#00b8c4', accesorios: '#c9a227', calzado: '#ff9d00', juguetes: '#ffa400' }
 
 export function claveMenu(nombre: string, slug = ''): string {
   const t = `${slug} ${nombre}`.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -24,6 +24,7 @@ export function claveMenu(nombre: string, slug = ''): string {
   if (/nin|infant|bebe/.test(t)) return 'ninos'
   if (/accesor/.test(t)) return 'accesorios'
   if (/calzado|zapato/.test(t)) return 'calzado'
+  if (/juguet/.test(t)) return 'juguetes'
   return 'generico'
 }
 

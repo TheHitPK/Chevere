@@ -115,19 +115,42 @@ export const getMenu = cache(async () => {
     depth: 1,
   })
   const principales = docs.filter((c) => !c.padre)
+  // «Juguetes de niñas» se ve también dentro de Damas y «Juguetes de niños» dentro de Caballeros: es un enlace, los productos se cargan una sola vez.
+  const juguetes = principales.find((c) => c.slug === 'juguetes')
+  const hijoJuguete = (sufijo: string) => {
+    const h = juguetes && docs.find((d) => typeof d.padre === 'object' && d.padre?.id === juguetes.id && d.slug?.endsWith(sufijo))
+    return h ? { id: -h.id, ...catRef(h).cat!, nombre: `Juguetes de ${sufijo === 'ninas' ? 'niñas' : 'niños'}` } : null
+  }
+  const extra: Record<string, ReturnType<typeof hijoJuguete>> = { damas: hijoJuguete('ninas'), caballeros: hijoJuguete('ninos') }
   return principales.map((p) => ({
     ...catRef(p).cat!,
     id: p.id,
     imagen: img(p.imagen),
     fondo: img(p.fondoBanda),
+    portada: img(p.fotoPortada),
+    frase: p.fraseBanner ?? '',
     modelos: (p.modelos ?? []).flatMap((m) => {
       const i = img(m)
       return i && typeof m === 'object' ? [{ ...i, recorte: !!m.transparente }] : []
     }),
     hijos: docs
       .filter((h) => typeof h.padre === 'object' && h.padre?.id === p.id)
-      .map((h) => ({ id: h.id, ...catRef(h).cat! })),
+      .map((h) => ({ id: h.id, ...catRef(h).cat! }))
+      .concat(extra[p.slug ?? ''] ? [extra[p.slug ?? '']!] : []),
   }))
+})
+
+/** Mayor porcentaje de descuento entre los productos publicados en oferta (para la etiqueta «Ofertas -18%»). */
+export const getMayorDescuento = cache(async () => {
+  const payload = await payloadClient()
+  const { docs } = await payload.find({
+    collection: 'productos',
+    where: { and: [PUB, { precioOferta: { exists: true } }] },
+    depth: 0, limit: 500, pagination: false, select: { precio: true, precioOferta: true },
+  })
+  let max = 0
+  for (const p of docs) if (p.precioOferta && p.precio > 0 && p.precioOferta < p.precio) max = Math.max(max, Math.round((1 - p.precioOferta / p.precio) * 100))
+  return max
 })
 
 /** Promedio de reseñas aprobadas por producto (una sola consulta para toda la lista). */
@@ -213,6 +236,10 @@ export const getAjustes = cache(async () => {
     whatsapp: a.whatsapp ?? '',
     aviso: a.mensajeCatalogo ?? '',
     velocidadCarrusel: a.velocidadCarrusel ?? 4,
+    mensajes: (a.mensajesMarquesina ?? 'Envíos a todo el país\nPide por WhatsApp\nNueva colección\nOfertas por tiempo limitado')
+      .split('\n').map((m) => m.trim()).filter(Boolean),
+    logoFestivo: a.logoFestivo !== false,
+    logoFestivoPrueba: a.logoFestivoPrueba ?? '',
     fotosEstilo: {
       casual: img(a.fotoCasual)?.src ?? null,
       formal: img(a.fotoFormal)?.src ?? null,

@@ -30,7 +30,13 @@ export const Categories: CollectionConfig = {
       filterOptions: ({ id }): Where => (id ? { padre: { exists: false }, id: { not_equals: id } } : { padre: { exists: false } }),
       admin: { description: 'Déjalo vacío si esta ES una categoría principal.' },
     },
-    { name: 'imagen', type: 'upload', relationTo: 'media' },
+    {
+      name: 'imagen',
+      label: 'Imagen de la categoría',
+      type: 'upload',
+      relationTo: 'media',
+      admin: { description: 'Foto vertical (ideal 960 × 1200). Se usa en el carrusel giratorio de la portada y en las miniaturas del menú.' },
+    },
     {
       name: 'fondoBanda',
       label: 'Foto de fondo de la banda',
@@ -39,6 +45,26 @@ export const Categories: CollectionConfig = {
       filterOptions: { tipo: { not_equals: 'frame360' } },
       admin: {
         description: 'Foto horizontal (ideal 1600 × 800 o más) para el encabezado de la categoría y su tarjeta en la portada. Las personas deben quedar hacia el centro o la derecha: a la izquierda va el título.',
+        condition: (data) => !data?.padre,
+      },
+    },
+    {
+      name: 'fotoPortada',
+      label: 'Foto del banner principal de la portada',
+      type: 'upload',
+      relationTo: 'media',
+      filterOptions: { tipo: { not_equals: 'frame360' } },
+      admin: {
+        description: 'Foto horizontal (ideal 2000 × 900 o más) para el banner que gira en la portada. Ocupa todo el ancho: el lado izquierdo se difumina para que se lea el título, así que las personas deben quedar a la derecha. Si la dejas vacía se usa la foto de fondo de la banda.',
+        condition: (data) => !data?.padre,
+      },
+    },
+    {
+      name: 'fraseBanner',
+      label: 'Frase del banner principal',
+      type: 'text',
+      admin: {
+        description: 'Frase corta bajo el título del banner (por ejemplo: «Colores cálidos para cada ocasión»). Si la dejas vacía se usa una frase predeterminada.',
         condition: (data) => !data?.padre,
       },
     },

@@ -41,6 +41,7 @@ const ESTILO: Record<string, { fondo: string; texto: string; anim: string; frase
   caballeros: { fondo: 'bg-[linear-gradient(120deg,#f6f7fa,#dfe4ec)]', texto: 'text-tinta', anim: 'anim-caballeros', desde: '#e8ebf1', frase: 'Básicos de buena tela y cortes que sientan bien.' },
   'ninos-ninas': { fondo: 'bg-[linear-gradient(120deg,#effcfd,#cdf3f6)]', texto: 'text-tinta', anim: 'anim-ninos', desde: '#dcf7f9', frase: 'Ropa resistente y suave para jugar todo el día.' },
   accesorios: { fondo: 'bg-[linear-gradient(120deg,#f2dc96,#c9a227)]', texto: 'text-tinta', anim: 'anim-accesorios', desde: '#e3c560', frase: 'Relojes, gafas y detalles que completan el look.' },
+  juguetes: { fondo: 'bg-[linear-gradient(120deg,#fff8c9,#ffe27a)]', texto: 'text-tinta', anim: 'anim-accesorios', desde: '#fff0a0', frase: 'Diversión para todas las edades.' },
   calzado: { fondo: 'bg-[linear-gradient(120deg,#ffd27a,#ffa400)]', texto: 'text-tinta', anim: 'anim-calzado', desde: '#ffbd45', frase: 'Para cada paso: deportivo, casual y formal.' },
 }
 
