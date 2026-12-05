@@ -70,5 +70,26 @@ export const Ajustes: GlobalConfig = {
       relationTo: 'media',
       admin: { description: 'Foto vertical (ideal 1200 × 1600 px, personas al centro). Si la dejas vacía se usa la foto predeterminada.' },
     },
+    {
+      name: 'mensajesMarquesina',
+      label: 'Mensajes de la franja amarilla (arriba)',
+      type: 'textarea',
+      defaultValue: 'Envíos a todo el país\nPide por WhatsApp\nNueva colección\nOfertas por tiempo limitado',
+      admin: { description: 'Un mensaje por línea. Pasan en bucle en la franja amarilla de arriba. Déjalo vacío para ocultar la franja.' },
+    },
+    {
+      name: 'logoFestivo',
+      label: 'Adornos del logo en fechas especiales',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { description: 'Activado: el logo recibe un adorno automático en Navidad, San Valentín, Día de la Madre, etc. El logo original no se modifica. Desactívalo para mostrarlo siempre limpio.' },
+    },
+    {
+      name: 'logoFestivoPrueba',
+      label: 'Probar una fecha (opcional)',
+      type: 'text',
+      admin: { description: 'Para ver cómo queda el adorno de otra fecha, escribe aquí una fecha como 2026-12-24 y guarda. Bórrala para volver a la fecha real.' },
+      validate: (v: string | null | undefined) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v) || 'Usa el formato año-mes-día, por ejemplo 2026-12-24.',
+    },
   ],
 }

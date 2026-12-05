@@ -1,6 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { FichaCategoria } from '@/components/store/CarruselCategorias'
+import { BannerPrincipal, type SlideCat } from '@/components/store/BannerPrincipal'
+import { claveMenu } from '@/components/store/IconoMenu'
 import { CarruselOvalo } from '@/components/store/CarruselOvalo'
 import { MomentoControles } from '@/components/store/Momentos'
 import { Newsletter } from '@/components/store/Newsletter'
@@ -24,7 +26,7 @@ const TITULARES = [
 const ESTRELLAS = Array.from({ length: 46 }, (_, i) => [((i * 37) % 97) + 1.5, ((i * 53) % 71) + 2, i % 5 === 0 ? 1.6 : 0.9] as const)
 
 // Categorías sin efecto propio (Accesorios, Calzado y las que se agreguen desde el panel) usan estos valores.
-const FRASES: Record<string, string> = { accesorios: 'El detalle que completa el look', calzado: 'Para cada paso del día' }
+const FRASES: Record<string, string> = { accesorios: 'El detalle que completa el look', calzado: 'Para cada paso del día', juguetes: 'Diversión para todas las edades' }
 const FONDO_BASE: Record<string, string> = {
   accesorios: 'linear-gradient(135deg,#fffaf0,#f7e7b4)',
   calzado: 'linear-gradient(135deg,#ffd27a,#ffa400)',
@@ -71,7 +73,12 @@ export default async function Home() {
       clase: t?.clase ?? '',
       cara: (
         <>
-          {c.fondo ? (
+          {c.imagen ? (
+            <>
+              <Image src={c.imagen.src} alt="" fill sizes="(max-width: 768px) 220px, 290px" className="object-cover" />
+              <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(74_0_43/0.72)_0%,rgb(74_0_43/0.25)_30%,transparent_55%)]" aria-hidden="true" />
+            </>
+          ) : c.fondo ? (
             <>
               <Image src={c.fondo.src} alt="" fill sizes="(max-width: 768px) 220px, 290px" className="object-cover object-[52%_22%]" />
               <div className="absolute inset-0 bg-[linear-gradient(to_top,#fbd3e4_0%,rgb(251_211_228/0.85)_24%,transparent_52%)]" aria-hidden="true" />
@@ -81,11 +88,10 @@ export default async function Home() {
               <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/35 blur-2xl" aria-hidden="true" />
               <FranjaModelos fotos={c.modelos.slice(0, 3)} className="absolute inset-x-2 bottom-[30%] top-[4%]" />
             </div>
-          ) : c.imagen ? (
-            <Image src={c.imagen.src} alt="" fill sizes="(max-width: 768px) 220px, 290px" className="object-cover" />
           ) : (
-            <div className="absolute inset-0 grid place-items-center" style={{ background: FONDO_BASE[c.slug] ?? FONDOS_NUEVAS[i % FONDOS_NUEVAS.length] }} aria-hidden="true">
-              <IconoCategoria nombre={c.nombre} esCalzado={c.slug === 'calzado'} uid={`ficha-${c.id}`} className="mb-20 h-32 w-32" />
+            /* Sin foto todavía: tarjeta tipográfica limpia con el nombre en grande */
+            <div className="absolute inset-0 overflow-hidden" style={{ background: FONDO_BASE[c.slug] ?? FONDOS_NUEVAS[i % FONDOS_NUEVAS.length] }} aria-hidden="true">
+              <svg viewBox="10 10 180 130" className="absolute left-1/2 top-[14%] w-[78%] -translate-x-1/2 rotate-12 drop-shadow-[0_10px_16px_rgb(122_0_71/0.3)]"><defs><linearGradient id={`sol-f${c.id}`} x1="0" x2="1"><stop offset="0" stopColor="#ffd21f" /><stop offset=".55" stopColor="#ffc20e" /><stop offset="1" stopColor="#ffa400" /></linearGradient></defs><g fill="#ffd21f" stroke="#fff" strokeWidth="4" strokeLinejoin="round"><polygon points="33.2,110.0 41.2,85.2 8.7,88.3" /><polygon points="50.7,72.2 71.7,57.0 43.6,40.3" /><polygon points="87.0,52.0 113.0,52.0 100.0,22.0" /><polygon points="128.3,57.0 149.3,72.2 156.4,40.3" /><polygon points="158.8,85.2 166.8,110.0 191.3,88.3" /><path d="M44 118A56 56 0 0 1 156 118Z" fill={`url(#sol-f${c.id})`} /></g></svg>
             </div>
           )}
           {c.slug === 'damas' && <span className="sweep absolute inset-0" aria-hidden="true" />}
@@ -95,7 +101,7 @@ export default async function Home() {
               {['#ffd21f', '#c2007a', '#ffffff', '#ffa400'].map((col) => <span key={col} style={{ background: col }} />)}
             </span>
           )}
-          <div className={`label absolute inset-x-0 bottom-0 p-5 ${texto}`}>
+          <div className={`label absolute inset-x-0 bottom-0 p-5 ${c.imagen ? "text-white" : texto}`}>
             <p className="text-sm font-semibold opacity-80">{frase}</p>
             <h3 className={`mt-1 text-3xl font-extrabold ${c.slug === 'caballeros' ? 'transition-colors duration-500 group-hover:text-tinta' : ''}`}>{c.nombre}</h3>
             <span className={`mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ${c.slug === 'caballeros' ? 'bg-sol text-tinta' : 'bg-white/90 text-tinta'}`}>
@@ -106,13 +112,32 @@ export default async function Home() {
       ),
     }
   })
+  const COLORES: Record<string, { bg: string; ac: string }> = {
+    damas: { bg: '#ffe3f1', ac: '#c2007a' },
+    caballeros: { bg: '#e3ecf7', ac: '#1f3a6b' },
+    ninos: { bg: '#c9f1f4', ac: '#c2007a' },
+    accesorios: { bg: '#fff1d0', ac: '#7a0047' },
+    calzado: { bg: 'linear-gradient(180deg,#ffe2b8,#ffa400)', ac: '#7a0047' },
+    juguetes: { bg: '#fff3b0', ac: '#c2007a' },
+    generico: { bg: '#fff3b0', ac: '#c2007a' },
+  }
+  const slidesBanner: SlideCat[] = menu.map((c) => {
+    const k = claveMenu(c.nombre, c.slug)
+    const col = COLORES[k] ?? COLORES.generico
+    const horizontal = c.portada?.src ?? c.fondo?.src ?? null
+    return {
+      id: c.id, nombre: c.nombre, url: c.url,
+      frase: c.frase || TONO[c.slug]?.frase || FRASES[c.slug] || 'Descubre la colección',
+      foto: horizontal ?? c.imagen?.src ?? null,
+      modo: horizontal ? 'cubre' : 'derecha',
+      ...col,
+    }
+  })
   const accesorios = menu.find((c) => c.slug === 'accesorios')
   const calzado = menu.find((c) => c.slug === 'calzado')
 
-  return (
-    <>
-      {/* ---------------- HERO: cambia con la hora del día del visitante ---------------- */}
-      <section className="dia relative isolate overflow-hidden" aria-labelledby="hero-t">
+  const hero = (
+    <section className="dia relative isolate overflow-hidden" aria-labelledby="hero-t">
         {/* Estrellas (solo de noche) */}
         <svg className="dia-estrellas pointer-events-none absolute inset-0 -z-10 h-full w-full" aria-hidden="true">
           {ESTRELLAS.map(([x, y, r], i) => <circle key={i} cx={`${x}%`} cy={`${y}%`} r={r} fill="#fff" />)}
@@ -182,6 +207,11 @@ export default async function Home() {
         </div>
         <div className="relative z-10 px-4 pb-10 pt-6"><MomentoControles /></div>
       </section>
+  )
+
+  return (
+    <>
+      <BannerPrincipal hero={hero} slides={slidesBanner} segundos={7} />
 
       {/* ---------------- BANDA DE MARCAS ---------------- */}
       {cifras.marcas.length > 0 && (

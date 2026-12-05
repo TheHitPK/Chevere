@@ -255,11 +255,22 @@ export interface Categoria {
    * Déjalo vacío si esta ES una categoría principal.
    */
   padre?: (number | null) | Categoria;
+  /**
+   * Foto vertical (ideal 960 × 1200). Se usa en el carrusel giratorio de la portada y en las miniaturas del menú.
+   */
   imagen?: (number | null) | Media;
   /**
    * Foto horizontal (ideal 1600 × 800 o más) para el encabezado de la categoría y su tarjeta en la portada. Las personas deben quedar hacia el centro o la derecha: a la izquierda va el título.
    */
   fondoBanda?: (number | null) | Media;
+  /**
+   * Foto horizontal (ideal 2000 × 900 o más) para el banner que gira en la portada. Ocupa todo el ancho: el lado izquierdo se difumina para que se lea el título, así que las personas deben quedar a la derecha. Si la dejas vacía se usa la foto de fondo de la banda.
+   */
+  fotoPortada?: (number | null) | Media;
+  /**
+   * Frase corta bajo el título del banner (por ejemplo: «Colores cálidos para cada ocasión»). Si la dejas vacía se usa una frase predeterminada.
+   */
+  fraseBanner?: string | null;
   /**
    * Entre 3 y 5 fotos verticales de personas reales. Ideal: PNG con el fondo quitado (Canva o remove.bg) para que se vean como una franja de siluetas; con fondo se muestran como tarjetas. Arrastra para ordenar.
    */
@@ -578,6 +589,8 @@ export interface CategoriasSelect<T extends boolean = true> {
   padre?: T;
   imagen?: T;
   fondoBanda?: T;
+  fotoPortada?: T;
+  fraseBanner?: T;
   modelos?: T;
   orden?: T;
   visible?: T;
@@ -804,6 +817,18 @@ export interface Ajuste {
    * Foto vertical (ideal 1200 × 1600 px, personas al centro). Si la dejas vacía se usa la foto predeterminada.
    */
   fotoDeportivo?: (number | null) | Media;
+  /**
+   * Un mensaje por línea. Pasan en bucle en la franja amarilla de arriba. Déjalo vacío para ocultar la franja.
+   */
+  mensajesMarquesina?: string | null;
+  /**
+   * Activado: el logo recibe un adorno automático en Navidad, San Valentín, Día de la Madre, etc. El logo original no se modifica. Desactívalo para mostrarlo siempre limpio.
+   */
+  logoFestivo?: boolean | null;
+  /**
+   * Para ver cómo queda el adorno de otra fecha, escribe aquí una fecha como 2026-12-24 y guarda. Bórrala para volver a la fecha real.
+   */
+  logoFestivoPrueba?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -820,6 +845,9 @@ export interface AjustesSelect<T extends boolean = true> {
   fotoFormal?: T;
   fotoFiesta?: T;
   fotoDeportivo?: T;
+  mensajesMarquesina?: T;
+  logoFestivo?: T;
+  logoFestivoPrueba?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

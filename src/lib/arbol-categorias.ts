@@ -5,4 +5,5 @@ export const ARBOL: Record<string, string[]> = {
   'Niños / Niñas': ['Franelas', 'Pantalones', 'Conjuntos', 'Vestidos', 'Shorts', 'Chaquetas', 'Pijamas'],
   Accesorios: ['Relojes digitales', 'Relojes analógicos', 'Carteras / bolsos', 'Cinturones', 'Gafas de sol', 'Gorras', 'Joyería'],
   Calzado: ['Dama', 'Caballero', 'Niño/a', 'Deportivo', 'Casual', 'Formal'],
+  Juguetes: ['Niños', 'Niñas'],
 }

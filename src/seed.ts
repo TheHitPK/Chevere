@@ -109,7 +109,7 @@ log('Empleados creados')
 const subIds: Record<string, number> = {}
 let orden = 0
 for (const [principal, subs] of Object.entries(ARBOL)) {
-  const imagen = await subir(await categoriaWebp(...PORTADAS[principal]), `portada-${principal}.webp`, `Colección ${principal}`)
+  const imagen = PORTADAS[principal] ? await subir(await categoriaWebp(...PORTADAS[principal]), `portada-${principal}.webp`, `Colección ${principal}`) : undefined
   const padre = await payload.create({ collection: 'categorias', data: { nombre: principal, orden: orden++, imagen } })
   let o = 0
   for (const sub of subs) {

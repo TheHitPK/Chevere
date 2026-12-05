@@ -109,5 +109,3 @@ src/tests/access.test.ts   pruebas de permisos
 4. Se abre http://localhost:3210. El panel está en http://localhost:3210/admin.
 
 El paquete local ya trae la base de datos de demostración (`chevere.db`), las fotos (`media/`) y un `.env` con `DB_PUSH=no`.
-
-<!-- Prueba de preview en Vercel (develop) -->

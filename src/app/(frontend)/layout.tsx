@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import React from 'react'
 import { CartProvider } from '@/components/store/cart'
+import { Cheverito } from '@/components/store/Cheverito'
 import { Footer } from '@/components/store/Footer'
 import { Header } from '@/components/store/Header'
 import { Intro } from '@/components/store/Intro'
@@ -12,6 +13,9 @@ import './globals.css'
 // Fuentes servidas desde el propio sitio (sin peticiones a terceros, mejor LCP)
 const manrope = localFont({ src: '../../fonts/manrope.woff2', variable: '--font-manrope', weight: '200 800', display: 'swap' })
 const bricolage = localFont({ src: '../../fonts/bricolage.woff2', variable: '--font-bricolage', weight: '200 800', display: 'swap' })
+
+// El adorno del logo depende de la fecha: las páginas estáticas se regeneran como máximo cada hora.
+export const revalidate = 3600
 
 const SITE = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
@@ -39,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Header />
           <main id="contenido">{children}</main>
           <Footer />
+          <Cheverito whatsapp={ajustes.whatsapp} />
         </CartProvider>
       </body>
     </html>
